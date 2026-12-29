@@ -9,8 +9,6 @@ class Node {
 public:
     double x, y;
     bool BC;
-
-    // Konstruktor wêz³a
     Node(double x, double y) : x(x), y(y), BC(false) {}
 };
 
@@ -18,7 +16,6 @@ class Element {
 public:
     int ID[4];
     std::vector<double> Jakobian;
-    // Konstruktor elementu, przyjmuj¹cy tablicê/wektor z ID wêz³ów
     Element(const std::vector<int>& nodes) {
         for (int i = 0; i < 4; ++i) {
             ID[i] = nodes[i];
@@ -61,8 +58,6 @@ public:
     int nE;
     std::vector<Node> nodes;
     std::vector<Element> elements;
-
-    // Konstruktor siatki wczytuj¹cy dane z obiektu JSON
     Grid(const json& data, int nodesCount, int elementsCount)
         : nN(nodesCount), nE(elementsCount)
     {
@@ -79,10 +74,8 @@ public:
             // Pobieramy tablicê do wektora z jsona i przekazujemy do konstruktora Element
             elements.emplace_back(elem_json["nodes"].get<std::vector<int>>());
         }
-
-        // 3. Aplikowanie warunków brzegowych (BC)
         for (const auto& bc_id : data["BC"]) {
-            int index = bc_id.get<int>() - 1; // Konwersja na indeks od 0
+            int index = bc_id.get<int>() - 1;
             if (index >= 0 && index < nodes.size()) {
                 nodes[index].BC = true;
             }
@@ -99,8 +92,6 @@ public:
         double xi[4] = { -pc, pc, pc, -pc };
         double eta[4] = { -pc, -pc, pc, pc };
         for (int i = 0; i < 4; ++i) {
-            // TODO: Wpisz tutaj wzory na pochodne dla ka¿dego z 4 punktów.
-            // np. dN_dxi[i][0] = -0.25 * (1.0 - eta[i]); // to jest dN1/dxi
             dN_dxi[i][0] = -0.25 * (1.0 - eta[i]);
             dN_dxi[i][1] = 0.25 * (1.0 - eta[i]);
             dN_dxi[i][2] = 0.25 * (1.0 + eta[i]);
@@ -117,7 +108,7 @@ public:
 int main()
 {
     // 1. Odczyt pliku
-    std::ifstream file(R"(\\KRYWAN\RedirectedUserFolders\kacmarc4\Pulpit\MES\data_structured.json)");
+    std::ifstream file(R"(C:\Users\kacper\Documents\Dysk\sem5\mes\Metoda-Elementow-Skonczonych\data_structured.json)");
     if (!file.is_open()) {
         std::cerr << "Blad: Nie udalo sie otworzyc pliku data_structured.json!\n";
         return 1;
